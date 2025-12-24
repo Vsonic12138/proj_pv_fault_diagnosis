@@ -1,0 +1,35 @@
+body {
+  margin: 0;
+  background: #f5f7fa;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.logo {
+  color: #fff;
+  font-weight: 700;
+  margin-right: 24px;
+}
+
+.card-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.bottom-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.log-box {
+  height: 160px;
+  overflow: auto;
+  background: #0d1117;
+  color: #7ee787;
+  font-family: "JetBrains Mono", monospace;
+  padding: 8px;
+  border-radius: 6px;
+}
