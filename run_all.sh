@@ -72,7 +72,14 @@ trap stop_all INT TERM
 
 AUTO_MIGRATE="${AUTO_MIGRATE:-1}"
 if [[ "$AUTO_MIGRATE" == "1" ]]; then
-  echo "[0/3] 执行数据库迁移..."
+  echo "[0/3] 检查依赖并执行数据库迁移..."
+  # 检查 Django 是否已安装
+  if ! "$PY_BIN" -c "import django" >/dev/null 2>&1; then
+    echo "错误: 未在 Python 环境 ($PY_BIN) 中找到 Django。" >&2
+    echo "请先安装依赖，例如: source venv/bin/activate && pip install -r backend/requirements.txt" >&2
+    exit 1
+  fi
+
   (
     cd "$BACKEND_DIR"
     exec "$PY_BIN" manage.py migrate --noinput
@@ -95,6 +102,13 @@ echo "[2/3] 启动 MQTT 监听 (TCP 9501 -> DB)..."
   BEMFA_UID="$BEMFA_UID" BEMFA_TOPIC="$BEMFA_TOPIC" exec "$PY_BIN" -m monitor.mqtt_worker
 ) >"$ROOT_DIR/logs/mqtt_worker.log" 2>&1 &
 PIDS+=("$!")
+
+# 检查前端依赖是否已安装
+if [[ ! -d "$FRONTEND_DIR/node_modules" ]]; then
+  echo "错误: 未在前端目录中找到 node_modules。" >&2
+  echo "请先安装前端依赖，例如: cd frontend && npm install" >&2
+  exit 1
+fi
 
 # 在 WSL 环境下，使用 0.0.0.0 绑定便于 Windows 浏览器访问；
 # 端口默认用 51731（部分环境对 5173 绑定会报 EPERM）
